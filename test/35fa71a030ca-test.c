@@ -20,6 +20,7 @@
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
+#include <sys/mman.h>
 
 #include <linux/futex.h>
 
@@ -261,15 +262,6 @@ static void loop(void)
 #define __NR_io_uring_setup 425
 #endif
 
-/* We can use the same syscall, because our offset is 0. */
-#if defined(__NR_mmap)
-#define SYSCALL_mmap __NR_mmap
-#elif defined(__NR_mmap2)
-#define SYSCALL_mmap __NR_mmap2
-#else
-#error Missing mmap syscall.
-#endif
-
 uint64_t r[1] = {0xffffffffffffffff};
 
 void execute_call(int call)
@@ -326,7 +318,7 @@ static void sig_int(int sig)
 int main(void)
 {
   signal(SIGINT, sig_int);
-  syscall(SYSCALL_mmap, 0x20000000, 0x1000000, 3, 0x32, -1, 0);
+  mmap((void *) 0x20000000, 0x1000000, 3, 0x32, -1, 0);
   loop();
   return 0;
 }

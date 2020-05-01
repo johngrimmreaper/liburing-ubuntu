@@ -8,24 +8,16 @@
 #include <string.h>
 #include <sys/syscall.h>
 #include <sys/types.h>
+#include <sys/mman.h>
 #include <unistd.h>
 
 #ifndef __NR_io_uring_setup
 #define __NR_io_uring_setup 425
 #endif
 
-/* We can use the same syscall, because our offset is 0. */
-#if defined(__NR_mmap)
-#define SYSCALL_mmap __NR_mmap
-#elif defined(__NR_mmap2)
-#define SYSCALL_mmap __NR_mmap2
-#else
-#error Missing mmap syscall.
-#endif
-
 int main(void)
 {
-  syscall(SYSCALL_mmap, 0x20000000, 0x1000000, 3, 0x32, -1, 0);
+  mmap((void *) 0x20000000, 0x1000000, 3, 0x32, -1, 0);
 
   *(uint32_t*)0x20000000 = 0;
   *(uint32_t*)0x20000004 = 0;
