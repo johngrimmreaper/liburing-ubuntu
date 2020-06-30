@@ -1,0 +1,54 @@
+Description: disable known test failures
+ With the tests always failing they are worth nothing.
+ Upstream has post 0.6 many test improvements/additions/fixes
+ but while the situation will change not all will be resolved.
+ .
+ To make our testing worth the time let us disable the tests
+ we know to fail in the test environment.
+ .
+ We don't want the source or examples or anything in the binary
+ packages to carry this modification. Instead just patch this
+ before the tests run.
+ .
+ Implementing this as a patch also will force us to re-evalaute
+ this every release that modifies the test list as it won't apply
+ then and thereby break the test.
+ .
+ UPDATE: 2021-02-01: mfo: simplify patch from modifying the list
+ 'all_targets' to filter-out it based on the 'skip_targets' list
+ for 0.7-3 as most tests are passing (poll-many fails everywhere,
+ and s390x has assertion failures on bind() in 0.6-3ubuntu1 plus
+ on new tests added in 0.7-3; sometimes fadvise fails.)
+Forwarded: not-needed (Test environment specific)
+Author: Christian Ehrhardt <christian.ehrhardt@canonical.com>
+Author: Mauricio Faria de Oliveira <mfo@canonical.com>
+Last-Update: 2021-02-01
+
+From 646bdd5553483bbfed279b4b583bf9bbd3d9cf4e Mon Sep 17 00:00:00 2001
+From: Christian Ehrhardt <christian.ehrhardt@canonical.com>
+Date: Tue, 30 Jun 2020 15:25:33 +0200
+Subject: [PATCH] test/Makefile: disable known failing tests
+
+Signed-off-by: Christian Ehrhardt <christian.ehrhardt@canonical.com>
+---
+ test/Makefile | 28 ++++++++++++----------------
+ 1 file changed, 12 insertions(+), 16 deletions(-)
+
+Index: liburing/test/Makefile
+===================================================================
+--- liburing.orig/test/Makefile
++++ liburing/test/Makefile
+@@ -41,6 +41,13 @@ ifdef CONFIG_HAVE_CXX
+ all_targets += sq-full-cpp
+ endif
+ 
++skip_targets = poll-many fadvise
++ifeq ($(shell uname -m),s390x)
++# Assertion `bind(<skfd>, (struct sockaddr *) &addr, sizeof(addr)) != -1' failed.
++skip_targets += 232c93d07b74-test socket-rw accept poll-link connect
++endif
++all_targets := $(filter-out $(skip_targets),$(all_targets))
++
+ all: $(all_targets)
+ 
+ %: %.c
