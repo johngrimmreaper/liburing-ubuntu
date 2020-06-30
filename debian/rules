@@ -41,7 +41,7 @@ ifeq (,$(findstring nocheck,$(DEB_BUILD_OPTIONS)))
 	@echo 'Warning: Tests require real root, not fakeroot.  Skipping.' >&2
   endif
  else ifeq (0,$(shell id -u))
-	dh_auto_test -- runtests || true
+	dh_auto_test -- runtests
  else
 	@echo 'Warning: Tests require root.  Skipping.' >&2
  endif
