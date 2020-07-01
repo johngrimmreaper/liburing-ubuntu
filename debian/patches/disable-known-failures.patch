@@ -1,0 +1,75 @@
+Description: disable known test failures
+ With the tests always failing they are worth nothing.
+ Upstream has post 0.6 many test improvements/additions/fixes
+ but while the situation will change not all will be resolved.
+ .
+ To make our testing worth the time let us disable the tests
+ we know to fail in the test environment.
+ .
+ We don't want the source or examples or anything in the binary
+ packages to carry this modification. Instead just patch this
+ before the tests run.
+ .
+ Implementing this as a patch also will force us to re-evalaute
+ this every release that modifies the test list as it won't apply
+ then and thereby break the test.
+Forwarded: not-needed (Test environment specific)
+Author: Christian Ehrhardt <christian.ehrhardt@canonical.com>
+Last-Update: 2020-06-30
+
+From 646bdd5553483bbfed279b4b583bf9bbd3d9cf4e Mon Sep 17 00:00:00 2001
+From: Christian Ehrhardt <christian.ehrhardt@canonical.com>
+Date: Tue, 30 Jun 2020 15:25:33 +0200
+Subject: [PATCH] test/Makefile: disable known failing tests
+
+Signed-off-by: Christian Ehrhardt <christian.ehrhardt@canonical.com>
+---
+ test/Makefile | 28 ++++++++++++----------------
+ 1 file changed, 12 insertions(+), 16 deletions(-)
+
+--- a/test/Makefile
++++ b/test/Makefile
+@@ -7,21 +7,20 @@ CFLAGS ?= -g -O2
+ XCFLAGS =
+ override CFLAGS += -Wall -D_GNU_SOURCE -L../src/ -I../src/include/ -include ../config-host.h -D__SANE_USERSPACE_TYPES__
+ 
+-all_targets += poll poll-cancel ring-leak fsync io_uring_setup io_uring_register \
++all_targets += poll ring-leak fsync io_uring_setup io_uring_register \
+ 	       io_uring_enter nop sq-full cq-full 35fa71a030ca-test \
+ 		917257daa0fe-test b19062a56726-test eeed8b54e0df-test link \
+-		send_recvmsg a4c0b3decb33-test 500f9fbadef8-test timeout \
+-		sq-space_left stdout cq-ready cq-peek-batch file-register \
++		send_recvmsg a4c0b3decb33-test 500f9fbadef8-test \
++		stdout cq-ready cq-peek-batch file-register \
+ 		cq-size 8a9973408177-test a0908ae19763-test 232c93d07b74-test \
+-		socket-rw accept timeout-overflow defer read-write io-cancel \
+-		link-timeout cq-overflow link_drain fc2a85cb02ef-test \
+-		poll-link accept-link fixed-link poll-cancel-ton teardowns \
+-		poll-many b5837bd5311d-test accept-test d77a67ed5f27-test \
+-		connect 7ad0e4b2f83c-test submit-reuse fallocate open-close \
+-		file-update accept-reuse poll-v-poll fadvise madvise \
+-		short-read openat2 probe shared-wq personality eventfd \
+-		send_recv eventfd-ring across-fork sq-poll-kthread splice \
+-		lfs-openat lfs-openat-write
++		socket-rw accept timeout-overflow defer io-cancel \
++		cq-overflow fc2a85cb02ef-test \
++		fixed-link poll-cancel-ton teardowns \
++		b5837bd5311d-test d77a67ed5f27-test \
++		7ad0e4b2f83c-test submit-reuse fallocate \
++		accept-reuse poll-v-poll fadvise madvise \
++		short-read probe shared-wq personality eventfd \
++		send_recv eventfd-ring sq-poll-kthread splice
+ 
+ include ../Makefile.quiet
+ 
+@@ -29,10 +29,6 @@ ifneq ($(MAKECMDGOALS),clean)
+ include ../config-host.mak
+ endif
+ 
+-ifdef CONFIG_HAVE_STATX
+-all_targets += statx
+-endif
+-
+ all: $(all_targets)
+ 
+ %: %.c

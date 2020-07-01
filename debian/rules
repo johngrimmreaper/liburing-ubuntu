@@ -33,4 +33,16 @@ override_dh_auto_build:
 # XXX: The tests do not pass yet on Linux 5.5, and they are not being
 # skipped either.
 override_dh_auto_test:
-	dh_auto_test -- runtests || true
+ifeq (,$(findstring nocheck,$(DEB_BUILD_OPTIONS)))
+ ifeq ($(DEB_RULES_REQUIRES_ROOT),dpkg/target-subcommand)
+  ifeq (,$(findstring fakeroot,$(DEB_GAIN_ROOT_CMD)))
+	$(DEB_GAIN_ROOT_CMD) dh_auto_test -- runtests || true
+  else
+	@echo 'Warning: Tests require real root, not fakeroot.  Skipping.' >&2
+  endif
+ else ifeq (0,$(shell id -u))
+	dh_auto_test -- runtests
+ else
+	@echo 'Warning: Tests require root.  Skipping.' >&2
+ endif
+endif
