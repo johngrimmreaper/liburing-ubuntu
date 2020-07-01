@@ -1,1 +1,2 @@
 0001-test-use-mmap-directly-in-syzbot-generated-code.patch
+disable-known-failures.patch

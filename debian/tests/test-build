@@ -44,10 +44,14 @@ cmp                    io_uring-cp            io_uring-cp.copy
 ./io_uring-cp-static   io_uring-cp-static     io_uring-cp-static.copy
 cmp                    io_uring-cp-static     io_uring-cp-static.copy
 
-./io_uring-link        io_uring-link          io_uring-link.link
-cmp                    io_uring-link          io_uring-link.link
-./io_uring-link-static io_uring-link-static   io_uring-link-static.link
-cmp                    io_uring-link-static   io_uring-link-static.link
+# known to fail in containers
+if ! systemd-detect-virt --container -q; then
+    ./link-cp              link-cp                link-cp.link
+    cmp                    link-cp                link-cp.link
+
+    ./link-cp-static       link-cp-static         link-cp-static.link
+    cmp                    link-cp-static         link-cp-static.link
+fi
 
 ./ucontext-cp          ucontext-cp            ucontext-cp.copy
 cmp                    ucontext-cp            ucontext-cp.copy
