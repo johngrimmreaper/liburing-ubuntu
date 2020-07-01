@@ -7,30 +7,25 @@ CFLAGS ?= -g -O2
 XCFLAGS =
 override CFLAGS += -Wall -D_GNU_SOURCE -L../src/ -I../src/include/ -include ../config-host.h -D__SANE_USERSPACE_TYPES__
 
-all_targets += poll poll-cancel ring-leak fsync io_uring_setup io_uring_register \
+all_targets += poll ring-leak fsync io_uring_setup io_uring_register \
 	       io_uring_enter nop sq-full cq-full 35fa71a030ca-test \
 		917257daa0fe-test b19062a56726-test eeed8b54e0df-test link \
-		send_recvmsg a4c0b3decb33-test 500f9fbadef8-test timeout \
-		sq-space_left stdout cq-ready cq-peek-batch file-register \
+		send_recvmsg a4c0b3decb33-test 500f9fbadef8-test \
+		stdout cq-ready cq-peek-batch file-register \
 		cq-size 8a9973408177-test a0908ae19763-test 232c93d07b74-test \
-		socket-rw accept timeout-overflow defer read-write io-cancel \
-		link-timeout cq-overflow link_drain fc2a85cb02ef-test \
-		poll-link accept-link fixed-link poll-cancel-ton teardowns \
-		poll-many b5837bd5311d-test accept-test d77a67ed5f27-test \
-		connect 7ad0e4b2f83c-test submit-reuse fallocate open-close \
-		file-update accept-reuse poll-v-poll fadvise madvise \
-		short-read openat2 probe shared-wq personality eventfd \
-		send_recv eventfd-ring across-fork sq-poll-kthread splice \
-		lfs-openat lfs-openat-write
+		socket-rw accept timeout-overflow defer io-cancel \
+		cq-overflow fc2a85cb02ef-test \
+		fixed-link poll-cancel-ton teardowns \
+		b5837bd5311d-test d77a67ed5f27-test \
+		7ad0e4b2f83c-test submit-reuse fallocate \
+		accept-reuse poll-v-poll fadvise madvise \
+		short-read probe shared-wq personality eventfd \
+		send_recv eventfd-ring sq-poll-kthread splice
 
 include ../Makefile.quiet
 
 ifneq ($(MAKECMDGOALS),clean)
 include ../config-host.mak
-endif
-
-ifdef CONFIG_HAVE_STATX
-all_targets += statx
 endif
 
 all: $(all_targets)
