@@ -8,15 +8,19 @@
 #include <string.h>
 #include <sys/syscall.h>
 #include <sys/types.h>
+#include <sys/mman.h>
 #include <unistd.h>
 
 #ifndef __NR_io_uring_setup
 #define __NR_io_uring_setup 425
 #endif
 
-int main(void)
+int main(int argc, char *argv[])
 {
-  syscall(__NR_mmap, 0x20000000, 0x1000000, 3, 0x32, -1, 0);
+  if (argc > 1)
+    return 0;
+
+  mmap((void *) 0x20000000, 0x1000000, 3, 0x32, -1, 0);
 
   *(uint32_t*)0x20000000 = 0;
   *(uint32_t*)0x20000004 = 0;
