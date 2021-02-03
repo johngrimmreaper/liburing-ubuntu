@@ -6,6 +6,6 @@ Depends:
  liburing-dev,
 
 Tests: test-unit
-Restrictions: flaky rw-build-tree
+Restrictions: needs-root isolation-machine flaky rw-build-tree
 Depends:
  build-essential,

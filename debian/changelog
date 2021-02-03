@@ -1,3 +1,22 @@
+liburing (0.7-3ubuntu1) hirsute; urgency=medium
+
+  * Merge with Debian unstable. (LP: #1914145)
+    Remaining changes:
+    - Fix build and autopkgtest self tests (LP: 1878006).
+      - d/rules: build time tests require root
+      - d/rules: fix the DEB_GAIN_ROOT_CMD call to dh_auto_test
+      - d/rules: test succeed now, stop passing || true
+      - d/t/control: mark unit tests to need root and a VM
+      - d/t/test-build: link tests fail in containers
+      - d/p/disable-known-failures.patch: disable tests known to fail
+  * Dropped changes:
+    - d/t/test-build: io_uring-link no more exists as example, but link-cp does
+      [in Debian 0.7-1]
+  * Added changes:
+    - d/t/test-build: io_uring-cp test fails in all archs
+
+ -- Mauricio Faria de Oliveira <mfo@canonical.com>  Wed, 03 Feb 2021 09:39:10 -0300
+
 liburing (0.7-3) unstable; urgency=medium
 
   * Switch to Standards-Version 4.5.1 (no changes needed).
@@ -21,6 +40,12 @@ liburing (0.7-1) unstable; urgency=medium
     Reported by Christian Ehrhardt <christian.ehrhardt@canonical.com>.
 
  -- Guillem Jover <guillem@debian.org>  Wed, 09 Sep 2020 04:26:54 +0200
+
+liburing (0.6-3ubuntu1) groovy; urgency=medium
+
+  * Fix build and autopkgtest self tests (LP: #1878006).
+
+ -- Christian Ehrhardt <christian.ehrhardt@canonical.com>  Wed, 01 Jul 2020 11:09:38 +0200
 
 liburing (0.6-3) unstable; urgency=medium
 

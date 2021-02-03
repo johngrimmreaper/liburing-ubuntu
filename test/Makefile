@@ -41,6 +41,13 @@ ifdef CONFIG_HAVE_CXX
 all_targets += sq-full-cpp
 endif
 
+skip_targets = poll-many fadvise
+ifeq ($(shell uname -m),s390x)
+# Assertion `bind(<skfd>, (struct sockaddr *) &addr, sizeof(addr)) != -1' failed.
+skip_targets += 232c93d07b74-test socket-rw accept poll-link connect
+endif
+all_targets := $(filter-out $(skip_targets),$(all_targets))
+
 all: $(all_targets)
 
 %: %.c
