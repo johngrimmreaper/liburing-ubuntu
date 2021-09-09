@@ -1,4 +1,6 @@
 /* SPDX-License-Identifier: MIT */
+#define _DEFAULT_SOURCE
+
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/mman.h>
@@ -6,6 +8,7 @@
 #include <errno.h>
 #include <string.h>
 #include <stdlib.h>
+#include <signal.h>
 
 #include "liburing/compat.h"
 #include "liburing/io_uring.h"
@@ -142,10 +145,13 @@ int io_uring_queue_init_params(unsigned entries, struct io_uring *ring,
 		return -errno;
 
 	ret = io_uring_queue_mmap(fd, p, ring);
-	if (ret)
+	if (ret) {
 		close(fd);
+		return ret;
+	}
 
-	return ret;
+	ring->features = p->features;
+	return 0;
 }
 
 /*
@@ -175,17 +181,19 @@ void io_uring_queue_exit(struct io_uring *ring)
 struct io_uring_probe *io_uring_get_probe_ring(struct io_uring *ring)
 {
 	struct io_uring_probe *probe;
+	size_t len;
 	int r;
 
-	size_t len = sizeof(*probe) + 256 * sizeof(struct io_uring_probe_op);
+	len = sizeof(*probe) + 256 * sizeof(struct io_uring_probe_op);
 	probe = malloc(len);
+	if (!probe)
+		return NULL;
 	memset(probe, 0, len);
-	r = io_uring_register_probe(ring, probe, 256);
-	if (r < 0)
-		goto fail;
 
-	return probe;
-fail:
+	r = io_uring_register_probe(ring, probe, 256);
+	if (r >= 0)
+		return probe;
+
 	free(probe);
 	return NULL;
 }
@@ -193,13 +201,19 @@ fail:
 struct io_uring_probe *io_uring_get_probe(void)
 {
 	struct io_uring ring;
-	struct io_uring_probe* probe = NULL;
+	struct io_uring_probe *probe;
+	int r;
 
-	int r = io_uring_queue_init(2, &ring, 0);
+	r = io_uring_queue_init(2, &ring, 0);
 	if (r < 0)
 		return NULL;
 
 	probe = io_uring_get_probe_ring(&ring);
 	io_uring_queue_exit(&ring);
 	return probe;
+}
+
+void io_uring_free_probe(struct io_uring_probe *probe)
+{
+	free(probe);
 }

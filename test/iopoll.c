@@ -12,7 +12,9 @@
 #include <sys/poll.h>
 #include <sys/eventfd.h>
 #include <sys/resource.h>
+#include "helpers.h"
 #include "liburing.h"
+#include "../src/syscall.h"
 
 #define FILE_SIZE	(128 * 1024)
 #define BS		4096
@@ -21,39 +23,6 @@
 static struct iovec *vecs;
 static int no_buf_select;
 static int no_iopoll;
-
-static int create_buffers(void)
-{
-	int i;
-
-	vecs = malloc(BUFFERS * sizeof(struct iovec));
-	for (i = 0; i < BUFFERS; i++) {
-		if (posix_memalign(&vecs[i].iov_base, BS, BS))
-			return 1;
-		vecs[i].iov_len = BS;
-	}
-
-	return 0;
-}
-
-static int create_file(const char *file)
-{
-	ssize_t ret;
-	char *buf;
-	int fd;
-
-	buf = malloc(FILE_SIZE);
-	memset(buf, 0xaa, FILE_SIZE);
-
-	fd = open(file, O_WRONLY | O_CREAT, 0644);
-	if (fd < 0) {
-		perror("open file");
-		return 1;
-	}
-	ret = write(fd, buf, FILE_SIZE);
-	close(fd);
-	return ret != FILE_SIZE;
-}
 
 static int provide_buffers(struct io_uring *ring)
 {
@@ -194,7 +163,7 @@ static int __test_io(const char *file, struct io_uring *ring, int write, int sqt
 		} else if (cqe->res == -EOPNOTSUPP) {
 			fprintf(stdout, "File/device/fs doesn't support polled IO\n");
 			no_iopoll = 1;
-			break;
+			goto out;
 		} else if (cqe->res != BS) {
 			fprintf(stderr, "cqe res %d, wanted %d\n", cqe->res, BS);
 			goto err;
@@ -217,18 +186,85 @@ static int __test_io(const char *file, struct io_uring *ring, int write, int sqt
 		}
 	}
 
+out:
 	close(fd);
-#ifdef VERBOSE
-	fprintf(stdout, "PASS\n");
-#endif
 	return 0;
 err:
-#ifdef VERBOSE
-	fprintf(stderr, "FAILED\n");
-#endif
 	if (fd != -1)
 		close(fd);
 	return 1;
+}
+
+extern int __io_uring_flush_sq(struct io_uring *ring);
+
+/*
+ * if we are polling io_uring_submit needs to always enter the
+ * kernel to fetch events
+ */
+static int test_io_uring_submit_enters(const char *file)
+{
+	struct io_uring ring;
+	int fd, i, ret, ring_flags, open_flags;
+	unsigned head;
+	struct io_uring_cqe *cqe;
+
+	if (no_iopoll)
+		return 0;
+
+	ring_flags = IORING_SETUP_IOPOLL;
+	ret = io_uring_queue_init(64, &ring, ring_flags);
+	if (ret) {
+		fprintf(stderr, "ring create failed: %d\n", ret);
+		return 1;
+	}
+
+	open_flags = O_WRONLY | O_DIRECT;
+	fd = open(file, open_flags);
+	if (fd < 0) {
+		perror("file open");
+		goto err;
+	}
+
+	for (i = 0; i < BUFFERS; i++) {
+		struct io_uring_sqe *sqe;
+		off_t offset = BS * (rand() % BUFFERS);
+
+		sqe = io_uring_get_sqe(&ring);
+		io_uring_prep_writev(sqe, fd, &vecs[i], 1, offset);
+		sqe->user_data = 1;
+	}
+
+	/* submit manually to avoid adding IORING_ENTER_GETEVENTS */
+	ret = __sys_io_uring_enter(ring.ring_fd, __io_uring_flush_sq(&ring), 0,
+						0, NULL);
+	if (ret < 0)
+		goto err;
+
+	for (i = 0; i < 500; i++) {
+		ret = io_uring_submit(&ring);
+		if (ret != 0) {
+			fprintf(stderr, "still had %d sqes to submit, this is unexpected", ret);
+			goto err;
+		}
+
+		io_uring_for_each_cqe(&ring, head, cqe) {
+			/* runs after test_io so should not have happened */
+			if (cqe->res == -EOPNOTSUPP) {
+				fprintf(stdout, "File/device/fs doesn't support polled IO\n");
+				goto err;
+			}
+			goto ok;
+		}
+		usleep(10000);
+	}
+err:
+	ret = 1;
+	if (fd != -1)
+		close(fd);
+
+ok:
+	io_uring_queue_exit(&ring);
+	return ret;
 }
 
 static int test_io(const char *file, int write, int sqthread, int fixed,
@@ -237,9 +273,20 @@ static int test_io(const char *file, int write, int sqthread, int fixed,
 	struct io_uring ring;
 	int ret, ring_flags;
 
+	if (no_iopoll)
+		return 0;
+
 	ring_flags = IORING_SETUP_IOPOLL;
-	if (sqthread)
-		ring_flags |= IORING_SETUP_SQPOLL;
+	if (sqthread) {
+		static int warned;
+
+		if (geteuid()) {
+			if (!warned)
+				fprintf(stdout, "SQPOLL requires root, skipping\n");
+			warned = 1;
+			return 0;
+		}
+	}
 
 	ret = io_uring_queue_init(64, &ring, ring_flags);
 	if (ret) {
@@ -280,11 +327,6 @@ int main(int argc, char *argv[])
 	int i, ret, nr;
 	char *fname;
 
-	if (geteuid()) {
-		fprintf(stdout, "iopoll requires root, skipping\n");
-		return 0;
-	}
-
 	if (probe_buf_select())
 		return 1;
 
@@ -292,16 +334,10 @@ int main(int argc, char *argv[])
 		fname = argv[1];
 	} else {
 		fname = ".iopoll-rw";
-		if (create_file(".iopoll-rw")) {
-			fprintf(stderr, "file creation failed\n");
-			goto err;
-		}
+		t_create_file(fname, FILE_SIZE);
 	}
 
-	if (create_buffers()) {
-		fprintf(stderr, "file creation failed\n");
-		goto err;
-	}
+	vecs = t_create_buffers(BUFFERS, BS);
 
 	nr = 16;
 	if (no_buf_select)
@@ -320,6 +356,12 @@ int main(int argc, char *argv[])
 		}
 		if (no_iopoll)
 			break;
+	}
+
+	ret = test_io_uring_submit_enters(fname);
+	if (ret) {
+	    fprintf(stderr, "test_io_uring_submit_enters failed\n");
+	    goto err;
 	}
 
 	if (fname != argv[1])
