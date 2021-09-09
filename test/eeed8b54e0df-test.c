@@ -10,6 +10,7 @@
 #include <string.h>
 #include <fcntl.h>
 
+#include "helpers.h"
 #include "liburing.h"
 
 #define BLOCK	4096
@@ -30,7 +31,7 @@ static int get_file_fd(void)
 		return -1;
 	}
 
-	buf = malloc(BLOCK);
+	buf = t_malloc(BLOCK);
 	ret = write(fd, buf, BLOCK);
 	if (ret != BLOCK) {
 		if (ret < 0)
@@ -70,7 +71,7 @@ int main(int argc, char *argv[])
 	if (argc > 1)
 		return 0;
 
-	iov.iov_base = malloc(4096);
+	iov.iov_base = t_malloc(4096);
 	iov.iov_len = 4096;
 
 	ret = io_uring_queue_init(2, &ring, 0);
@@ -105,7 +106,7 @@ int main(int argc, char *argv[])
 		goto err;
 	}
 
-	if (cqe->res != -EAGAIN) {
+	if (cqe->res != -EAGAIN && cqe->res != 4096) {
 		printf("cqe error: %d\n", cqe->res);
 		goto err;
 	}

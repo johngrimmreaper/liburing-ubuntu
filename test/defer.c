@@ -8,6 +8,7 @@
 #include <sys/uio.h>
 #include <stdbool.h>
 
+#include "helpers.h"
 #include "liburing.h"
 
 struct test_context {
@@ -32,8 +33,8 @@ static int init_context(struct test_context *ctx, struct io_uring *ring, int nr)
 	memset(ctx, 0, sizeof(*ctx));
 	ctx->nr = nr;
 	ctx->ring = ring;
-	ctx->sqes = malloc(nr * sizeof(*ctx->sqes));
-	ctx->cqes = malloc(nr * sizeof(*ctx->cqes));
+	ctx->sqes = t_malloc(nr * sizeof(*ctx->sqes));
+	ctx->cqes = t_malloc(nr * sizeof(*ctx->cqes));
 
 	if (!ctx->sqes || !ctx->cqes)
 		goto err;
@@ -148,6 +149,38 @@ err:
 	return 1;
 }
 
+static int test_drain_with_linked_timeout(struct io_uring *ring)
+{
+	const int nr = 3;
+	struct __kernel_timespec ts = { .tv_sec = 1, .tv_nsec = 0, };
+	struct test_context ctx;
+	int ret, i;
+
+	if (init_context(&ctx, ring, nr * 2))
+		return 1;
+
+	for (i = 0; i < nr; i++) {
+		io_uring_prep_timeout(ctx.sqes[2 * i], &ts, 0, 0);
+		ctx.sqes[2 * i]->flags |= IOSQE_IO_LINK | IOSQE_IO_DRAIN;
+		io_uring_prep_link_timeout(ctx.sqes[2 * i + 1], &ts, 0);
+	}
+
+	ret = io_uring_submit(ring);
+	if (ret <= 0) {
+		printf("sqe submit failed: %d\n", ret);
+		goto err;
+	}
+
+	if (wait_cqes(&ctx))
+		goto err;
+
+	free_context(&ctx);
+	return 0;
+err:
+	free_context(&ctx);
+	return 1;
+}
+
 static int run_drained(struct io_uring *ring, int nr)
 {
 	struct test_context ctx;
@@ -228,16 +261,12 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 
-	ret = io_uring_queue_init(1000, &sqthread_ring,
+	ret = t_create_ring(1000, &sqthread_ring,
 				IORING_SETUP_SQPOLL | IORING_SETUP_IOPOLL);
-	if (ret) {
-		if (geteuid()) {
-			no_sqthread = 1;
-		} else {
-			printf("poll_ring setup failed\n");
-			return 1;
-		}
-	}
+	if (ret == T_SETUP_SKIP)
+		return 0;
+	else if (ret < 0)
+		return 1;
 
 	ret = test_cancelled_userdata(&poll_ring);
 	if (ret) {
@@ -266,6 +295,12 @@ int main(int argc, char *argv[])
 	ret = test_dropped_hung(&ring);
 	if (ret) {
 		printf("test_dropped_hung failed\n");
+		return ret;
+	}
+
+	ret = test_drain_with_linked_timeout(&ring);
+	if (ret) {
+		printf("test_drain_with_linked_timeout failed\n");
 		return ret;
 	}
 
