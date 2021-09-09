@@ -127,6 +127,11 @@ int main(int argc, char *argv[])
 	pid_t c;
 	int wstatus;
 
+	if (geteuid()) {
+		printf("%s: skipped, not root\n", argv[0]);
+		return 0;
+	}
+
 	if (!mkdtemp(tmpdir)) {
 		perror("mkdtemp()");
 		return 1;
