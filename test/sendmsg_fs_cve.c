@@ -19,7 +19,6 @@
  */
 
 #include <unistd.h>
-#include <syscall.h>
 #include <stdio.h>
 #include <sys/mman.h>
 #include <sys/socket.h>
@@ -127,11 +126,6 @@ int main(int argc, char *argv[])
 	pid_t c;
 	int wstatus;
 
-	if (geteuid()) {
-		printf("%s: skipped, not root\n", argv[0]);
-		return 0;
-	}
-
 	if (!mkdtemp(tmpdir)) {
 		perror("mkdtemp()");
 		return 1;
@@ -160,7 +154,13 @@ int main(int argc, char *argv[])
 	if (!c) {
 		close(rcv_sock);
 
-		if (chroot(tmpdir)) {
+		r = chroot(tmpdir);
+		if (r) {
+			if (errno == EPERM) {
+				fprintf(stderr, "chroot not allowed, skip\n");
+				return 0;
+			}
+
 			perror("chroot()");
 			return 1;
 		}
