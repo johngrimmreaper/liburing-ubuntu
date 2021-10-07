@@ -1,3 +1,9 @@
+liburing (0.7-3ubuntu2) impish; urgency=medium
+
+  * No-change rebuild to build packages with zstd compression.
+
+ -- Matthias Klose <doko@ubuntu.com>  Thu, 07 Oct 2021 12:18:58 +0200
+
 liburing (0.7-3ubuntu1) hirsute; urgency=medium
 
   * Merge with Debian unstable. (LP: #1914145)
