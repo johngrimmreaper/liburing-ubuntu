@@ -1,3 +1,9 @@
+liburing (0.7-3ubuntu3) impish; urgency=medium
+
+  * Fix ftbfs with glibc 2.34.
+
+ -- Matthias Klose <doko@ubuntu.com>  Fri, 08 Oct 2021 12:15:47 +0200
+
 liburing (0.7-3ubuntu2) impish; urgency=medium
 
   * No-change rebuild to build packages with zstd compression.
