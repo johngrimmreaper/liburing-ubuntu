@@ -1,1 +1,2 @@
 disable-known-failures.patch
+glibc-2.34.diff
