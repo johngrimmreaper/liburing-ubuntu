@@ -109,12 +109,7 @@ static int test(int fd, int do_dup_and_close, int close_ring)
 		}
 		ret = io_uring_queue_init_params(BUFFERS, &rings[i], &p);
 		if (ret) {
-			if (errno == EPERM) {
-				fprintf(stderr, "skipping, not root\n");
-				return 0;
-			}
-			fprintf(stderr, "queue_init: %d/%d: %s\n", ret, i,
-				strerror(errno));
+			fprintf(stderr, "queue_init: %d/%d\n", ret, i);
 			goto err;
 		}
 		/* no sharing for non-fixed either */
