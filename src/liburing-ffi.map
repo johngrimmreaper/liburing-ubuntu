@@ -175,3 +175,9 @@ LIBURING_2.4 {
 	local:
 		*;
 };
+
+LIBURING_2.5 {
+	global:
+		io_uring_queue_init_mem;
+		io_uring_prep_sock_cmd;
+} LIBURING_2.4;
