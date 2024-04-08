@@ -1,3 +1,9 @@
+liburing (2.5-1build1) noble; urgency=high
+
+  * No change rebuild for 64-bit time_t and frame pointers.
+
+ -- Julian Andres Klode <juliank@ubuntu.com>  Mon, 08 Apr 2024 18:08:15 +0200
+
 liburing (2.5-1) unstable; urgency=medium
 
   * New upstream release.
