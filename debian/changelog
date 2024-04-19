@@ -1,3 +1,9 @@
+liburing (2.5-1ubuntu3) noble; urgency=medium
+
+  * Make it a versioned provides.
+
+ -- Matthias Klose <doko@ubuntu.com>  Fri, 19 Apr 2024 17:26:35 +0200
+
 liburing (2.5-1ubuntu2) noble; urgency=medium
 
   * d/control: Have liburing2t64 Provides: liburing2 on all
