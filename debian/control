@@ -14,7 +14,7 @@ Build-Depends:
  procps <!nocheck>,
 
 Package: liburing2t64
-Provides: liburing2
+Provides: liburing2 (= ${binary:Version})
 Replaces: liburing2
 Breaks: liburing2 (<< ${source:Version})
 Architecture: linux-any
