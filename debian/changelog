@@ -1,3 +1,10 @@
+liburing (2.5-1ubuntu2) noble; urgency=medium
+
+  * d/control: Have liburing2t64 Provides: liburing2 on all
+    architectures to ease bootstrapping.
+
+ -- Michael Hudson-Doyle <michael.hudson@ubuntu.com>  Fri, 19 Apr 2024 22:09:27 +1200
+
 liburing (2.5-1ubuntu1) noble; urgency=medium
 
   * Rename liburing2 package as although it is not affected by the
