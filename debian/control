@@ -13,7 +13,10 @@ Build-Depends:
  debhelper (>= 13.10),
  procps <!nocheck>,
 
-Package: liburing2
+Package: liburing2t64
+Provides: ${t64:Provides}
+Replaces: liburing2
+Breaks: liburing2 (<< ${source:Version})
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends:
@@ -34,7 +37,7 @@ Architecture: linux-any
 Multi-Arch: same
 Depends:
  ${misc:Depends},
- liburing2 (= ${binary:Version}),
+ liburing2t64 (= ${binary:Version}),
  libc6-dev | libc-dev,
  linux-libc-dev (>= 5.1),
 Description: Linux kernel io_uring access library - development files

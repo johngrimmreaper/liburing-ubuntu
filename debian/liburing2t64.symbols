@@ -1,4 +1,4 @@
-liburing-ffi.so.2 liburing2 #MINVER#
+liburing-ffi.so.2 liburing2t64 #MINVER#
 * Build-Depends-Package: liburing-dev
  LIBURING_2.4@LIBURING_2.4 2.4
  LIBURING_2.5@LIBURING_2.5 2.5
@@ -169,7 +169,7 @@ liburing-ffi.so.2 liburing2 #MINVER#
  io_uring_wait_cqe_nr@LIBURING_2.4 2.4
  io_uring_wait_cqe_timeout@LIBURING_2.4 2.4
  io_uring_wait_cqes@LIBURING_2.4 2.4
-liburing.so.2 liburing2 #MINVER#
+liburing.so.2 liburing2t64 #MINVER#
 * Build-Depends-Package: liburing-dev
  LIBURING_2.0@LIBURING_2.0 2.0
  LIBURING_2.1@LIBURING_2.1 2.1

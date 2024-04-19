@@ -1,3 +1,11 @@
+liburing (2.5-1ubuntu1) noble; urgency=medium
+
+  * Rename liburing2 package as although it is not affected by the
+    time_t transition to 64-bits, it is affected by the LFS migration
+    which is implied by the time_t changes.
+
+ -- Michael Hudson-Doyle <michael.hudson@ubuntu.com>  Fri, 19 Apr 2024 12:09:17 +1200
+
 liburing (2.5-1build1) noble; urgency=high
 
   * No change rebuild for 64-bit time_t and frame pointers.
