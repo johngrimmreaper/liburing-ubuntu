@@ -52,6 +52,8 @@ test_srcs := \
 	b19062a56726.c \
 	b5837bd5311d.c \
 	buf-ring.c \
+	buf-ring-nommap.c \
+	buf-ring-put.c \
 	ce593a6c480a.c \
 	close-opath.c \
 	connect.c \
@@ -66,6 +68,7 @@ test_srcs := \
 	d77a67ed5f27.c \
 	defer.c \
 	defer-taskrun.c \
+	defer-tw-timeout.c \
 	double-poll-crash.c \
 	drop-submit.c \
 	eeed8b54e0df.c \
@@ -81,6 +84,7 @@ test_srcs := \
 	fadvise.c \
 	fallocate.c \
 	fc2a85cb02ef.c \
+	fd-install.c \
 	fd-pass.c \
 	file-register.c \
 	files-exit-hang-poll.c \
@@ -88,11 +92,13 @@ test_srcs := \
 	file-update.c \
 	file-verify.c \
 	fixed-buf-iter.c \
+	fixed-buf-merge.c \
 	fixed-link.c \
 	fixed-reuse.c \
 	fpos.c \
 	fsnotify.c \
 	fsync.c \
+	futex.c \
 	hardlink.c \
 	io-cancel.c \
 	iopoll.c \
@@ -110,6 +116,7 @@ test_srcs := \
 	madvise.c \
 	mkdir.c \
 	msg-ring.c \
+	msg-ring-fd.c \
 	msg-ring-flags.c \
 	msg-ring-overflow.c \
 	multicqes_drain.c \
@@ -137,9 +144,10 @@ test_srcs := \
 	poll-race-mshot.c \
 	poll-ring.c \
 	poll-v-poll.c \
-	pollfree.c \
 	probe.c \
 	read-before-exit.c \
+	read-mshot.c \
+	read-mshot-empty.c \
 	read-write.c \
 	recv-msgall.c \
 	recv-msgall-stream.c \
@@ -151,6 +159,7 @@ test_srcs := \
 	register-restrictions.c \
 	rename.c \
 	ringbuf-read.c \
+	ringbuf-status.c \
 	ring-leak2.c \
 	ring-leak.c \
 	rsrc_tags.c \
@@ -167,13 +176,13 @@ test_srcs := \
 	skip-cqe.c \
 	socket.c \
 	socket-io-cmd.c \
+	socket-getsetsock-cmd.c \
 	socket-rw.c \
 	socket-rw-eagain.c \
 	socket-rw-offset.c \
 	splice.c \
 	sq-full.c \
 	sq-full-cpp.cc \
-	sqpoll-cancel-hang.c \
 	sqpoll-disable-exit.c \
 	sq-poll-dup.c \
 	sqpoll-exit-hang.c \
@@ -191,9 +200,11 @@ test_srcs := \
 	thread-exit.c \
 	timeout.c \
 	timeout-new.c \
+	truncate.c \
 	tty-write-dpoll.c \
 	unlink.c \
 	version.c \
+	waitid.c \
 	wakeup-hang.c \
 	wq-aff.c \
 	xattr.c \
@@ -250,6 +261,9 @@ install: $(test_targets) runtests.sh runtests-loop.sh
 	$(INSTALL) -D -m 755 $(test_targets) $(datadir)/liburing-test/
 	$(INSTALL) -D -m 755 runtests.sh  $(datadir)/liburing-test/
 	$(INSTALL) -D -m 755 runtests-loop.sh  $(datadir)/liburing-test/
+
+uninstall:
+	@rm -rf $(datadir)/liburing-test/
 
 clean:
 	@rm -f $(all_targets) helpers.o output/*
