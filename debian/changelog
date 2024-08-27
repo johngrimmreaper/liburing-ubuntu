@@ -1,3 +1,14 @@
+liburing (2.7-1) unstable; urgency=medium
+
+  * New upstream release.
+    - Remove patches pulled from upstream:
+      0001-test-skip-test-case-if-underlying-filesystem-doesn-t.patch
+      0002-test-buf-ring-skip-on-older-kernels-that-don-t-suppo.patch
+      0003-man-fix-IORING_REGISTER_RING_FDS-docs.patch
+  * Fix typos in code and manual pages.
+
+ -- Guillem Jover <guillem@debian.org>  Tue, 27 Aug 2024 10:36:30 +0200
+
 liburing (2.6-1) unstable; urgency=medium
 
   * New upstream release.
