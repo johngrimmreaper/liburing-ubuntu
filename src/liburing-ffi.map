@@ -249,4 +249,14 @@ LIBURING_2.12 {
 	global:
 		io_uring_prep_pipe;
 		io_uring_prep_pipe_direct;
+		io_uring_cqe_nr;
 } LIBURING_2.11;
+
+LIBURING_2.13 {
+	global:
+		io_uring_prep_nop128;
+		io_uring_prep_uring_cmd;
+		io_uring_prep_uring_cmd128;
+		io_uring_get_sqe128;
+		io_uring_prep_cmd_getsockname;
+} LIBURING_2.12;

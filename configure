@@ -30,6 +30,8 @@ for opt do
   ;;
   --enable-sanitizer) use_sanitizer=yes
   ;;
+  --enable-tsan) use_tsan=yes
+  ;;
   *)
     echo "ERROR: unknown option $opt"
     echo "Try '$0 --help' for more information"
@@ -118,8 +120,9 @@ print_config() {
 }
 
 # Default CFLAGS
-CFLAGS="-D_GNU_SOURCE -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -include config-host.h"
-BUILD_CFLAGS=""
+ENV_CFLAGS="${CFLAGS}"
+CFLAGS="${CFLAGS:+$CFLAGS }-D_GNU_SOURCE -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -include config-host.h"
+BUILD_CFLAGS="${ENV_CFLAGS}"
 
 # Print configure header at the top of $config_host_h
 echo "/*" > $config_host_h
@@ -576,10 +579,17 @@ if test "$use_sanitizer" = "yes"; then
 else
   print_config "use sanitizer" "no"
 fi
+if test "$use_tsan" = "yes"; then
+  output_sym "CONFIG_USE_TSAN"
+  print_config "use tsan" "yes"
+else
+  print_config "use tsan" "no"
+fi
 
 echo "CC=$cc" >> $config_host_mak
 print_config "CC" "$cc"
 echo "CXX=$cxx" >> $config_host_mak
+echo "BUILD_CFLAGS=$BUILD_CFLAGS" >> $config_host_mak
 print_config "CXX" "$cxx"
 
 # generate io_uring_version.h
