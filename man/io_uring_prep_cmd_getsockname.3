@@ -1,24 +1,25 @@
-.\" Copyright (C) 2024 SUSE LLC.
+.\" Copyright (C) 2025 SUSE LLC.
+.\" Copyright (C) 2025 Jens Axboe <axboe@kernel.dk>
 .\"
 .\" SPDX-License-Identifier: LGPL-2.0-or-later
 .\"
-.TH io_uring_prep_getsockname 3 "Dec 3, 2025" "liburing-2.13" "liburing Manual"
+.TH io_uring_prep_cmd_getsockname 3 "December 3, 2025" "liburing-2.13" "liburing Manual"
 .SH NAME
-io_uring_prep_getsockname \- prepare a getsockname or getpeername request
+io_uring_prep_cmd_getsockname \- prepare a getsockname or getpeername request
 .SH SYNOPSIS
 .nf
 .B #include <sys/socket.h>
 .B #include <liburing.h>
 .PP
-.BI "void io_uring_prep_getsockname(struct io_uring_sqe *" sqe ","
-.BI "                               int " sockfd ","
-.BI "                               struct sockaddr *" sockaddr ","
-.BI "                               socklen_t *" sockaddr_len ","
-.BI "                               int " peer ");"
+.BI "void io_uring_prep_cmd_getsockname(struct io_uring_sqe *" sqe ","
+.BI "                                   int " fd ","
+.BI "                                   struct sockaddr *" sockaddr ","
+.BI "                                   socklen_t *" sockaddr_len ","
+.BI "                                   int " peer ");"
 .fi
 .SH DESCRIPTION
 The
-.BR io_uring_prep_getsockname (3)
+.BR io_uring_prep_cmd_getsockname (3)
 function prepares a getsockname/getpeername request.
 The submission queue entry
 .I sqe
@@ -31,7 +32,7 @@ points to a region of size
 .IR sockaddr_len
 where the output is written.
 .IR sockaddr_len
-is modified by the kernel to indicate how many bytes were written.
+is modified by the kernel on return  to indicate how many bytes were written.
 The output address is the locally bound address if
 .IR peer
 is set to
@@ -68,11 +69,11 @@ field.
 Differently from the equivalent system calls, if the user attempts to
 use this operation on a non-socket file descriptor, the CQE error result
 is
-.IR -ENOTSUP
+.IR ENOTSUP
 instead of
 .IR ENOSOCK.
 .SH SEE ALSO
 .BR io_uring_get_sqe (3),
 .BR io_uring_submit (3),
-.BR io_uring_prep_getsockname (2)
-.BR io_uring_prep_getpeername (2)
+.BR getsockname (2),
+.BR getpeername (2)
