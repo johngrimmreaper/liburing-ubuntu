@@ -5,6 +5,7 @@ liburing-ffi.so.2 liburing2 #MINVER#
  LIBURING_2.12@LIBURING_2.12 2.12
  LIBURING_2.13@LIBURING_2.13 2.13
  LIBURING_2.14@LIBURING_2.14 2.14
+ LIBURING_2.15@LIBURING_2.15 2.15
  LIBURING_2.4@LIBURING_2.4 2.4
  LIBURING_2.5@LIBURING_2.5 2.5
  LIBURING_2.6@LIBURING_2.6 2.6
@@ -15,6 +16,7 @@ liburing-ffi.so.2 liburing2 #MINVER#
  __io_uring_clone_buffers@LIBURING_2.10 2.10
  __io_uring_clone_buffers_offset@LIBURING_2.10 2.10
  __io_uring_get_cqe@LIBURING_2.4 2.4
+ __io_uring_peek_cqe@LIBURING_2.15 2.15
  __io_uring_sqring_wait@LIBURING_2.4 2.4
  io_uring_buf_ring_add@LIBURING_2.4 2.4
  io_uring_buf_ring_advance@LIBURING_2.4 2.4
@@ -33,6 +35,8 @@ liburing-ffi.so.2 liburing2 #MINVER#
  io_uring_cq_ready@LIBURING_2.4 2.4
  io_uring_cqe_get_data64@LIBURING_2.4 2.4
  io_uring_cqe_get_data@LIBURING_2.4 2.4
+ io_uring_cqe_iter_init@LIBURING_2.15 2.15
+ io_uring_cqe_iter_next@LIBURING_2.15 2.15
  io_uring_cqe_nr@LIBURING_2.12 2.13
  io_uring_cqe_seen@LIBURING_2.4 2.4
  io_uring_enable_rings@LIBURING_2.4 2.4
@@ -169,6 +173,8 @@ liburing-ffi.so.2 liburing2 #MINVER#
  io_uring_recvmsg_payload_length@LIBURING_2.4 2.4
  io_uring_recvmsg_validate@LIBURING_2.4 2.4
  io_uring_register@LIBURING_2.4 2.4
+ io_uring_register_bpf_filter@LIBURING_2.15 2.15
+ io_uring_register_bpf_filter_task@LIBURING_2.15 2.15
  io_uring_register_buf_ring@LIBURING_2.4 2.4
  io_uring_register_buffers@LIBURING_2.4 2.4
  io_uring_register_buffers_sparse@LIBURING_2.4 2.4
@@ -189,12 +195,14 @@ liburing-ffi.so.2 liburing2 #MINVER#
  io_uring_register_napi@LIBURING_2.4 2.6
  io_uring_register_personality@LIBURING_2.4 2.4
  io_uring_register_probe@LIBURING_2.4 2.4
+ io_uring_register_query@LIBURING_2.15 2.15
  io_uring_register_region@LIBURING_2.9 2.9
  io_uring_register_restrictions@LIBURING_2.4 2.4
  io_uring_register_ring_fd@LIBURING_2.4 2.4
  io_uring_register_sync_cancel@LIBURING_2.4 2.4
  io_uring_register_sync_msg@LIBURING_2.11 2.12
  io_uring_register_wait_reg@LIBURING_2.9 2.9
+ io_uring_register_zcrx_ctrl@LIBURING_2.15 2.15
  io_uring_resize_rings@LIBURING_2.9 2.9
  io_uring_ring_dontfork@LIBURING_2.4 2.4
  io_uring_set_iowait@LIBURING_2.10 2.10
@@ -234,6 +242,7 @@ liburing.so.2 liburing2 #MINVER#
  LIBURING_2.12@LIBURING_2.12 2.13
  LIBURING_2.13@LIBURING_2.13 2.13
  LIBURING_2.14@LIBURING_2.14 2.14
+ LIBURING_2.15@LIBURING_2.15 2.15
  LIBURING_2.1@LIBURING_2.1 2.1
  LIBURING_2.2@LIBURING_2.2 2.2
  LIBURING_2.3@LIBURING_2.3 2.3
@@ -274,6 +283,8 @@ liburing.so.2 liburing2 #MINVER#
  io_uring_queue_init_params@LIBURING_2.0 2.3
  io_uring_queue_mmap@LIBURING_2.0 2.3
  io_uring_register@LIBURING_2.3 2.3
+ io_uring_register_bpf_filter@LIBURING_2.15 2.15
+ io_uring_register_bpf_filter_task@LIBURING_2.15 2.15
  io_uring_register_buf_ring@LIBURING_2.2 2.2
  io_uring_register_buffers@LIBURING_2.0 2.0
  io_uring_register_buffers_sparse@LIBURING_2.2 2.2
@@ -294,11 +305,13 @@ liburing.so.2 liburing2 #MINVER#
  io_uring_register_napi@LIBURING_2.6 2.6
  io_uring_register_personality@LIBURING_2.0 2.0
  io_uring_register_probe@LIBURING_2.0 2.0
+ io_uring_register_query@LIBURING_2.15 2.15
  io_uring_register_region@LIBURING_2.9 2.9
  io_uring_register_restrictions@LIBURING_2.4 2.4
  io_uring_register_ring_fd@LIBURING_2.2 2.2
  io_uring_register_sync_cancel@LIBURING_2.3 2.3
  io_uring_register_sync_msg@LIBURING_2.11 2.12
+ io_uring_register_zcrx_ctrl@LIBURING_2.15 2.15
  io_uring_register_wait_reg@LIBURING_2.9 2.9
  io_uring_resize_rings@LIBURING_2.9 2.9
  io_uring_ring_dontfork@LIBURING_2.0 2.0

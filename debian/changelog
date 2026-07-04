@@ -1,3 +1,18 @@
+liburing (2.15-1) unstable; urgency=medium
+
+  * New upstream release.
+    - Remove patch merged upstream.
+  * Remove build dependency on debhelper (>= 13.10) implied by
+    debhelper-compat (= 13) since Debian bookworm.
+  * Remove versioned Build-Depends on dpkg-dev, satisfied since Debian trixie.
+  * Switch to Standards-Version 4.7.4 (no changes needed).
+  * Switch dead upstream git URL in debian/copyright to github.com.
+  * Refactor common description into a source stanza Description field.
+  * Replace flaky tests run from «|| true» suffix to «$(if $(TESTS_FLAKY),-)»
+    prefix pattern.
+
+ -- Guillem Jover <guillem@debian.org>  Sat, 04 Jul 2026 02:04:58 +0200
+
 liburing (2.14-1) unstable; urgency=medium
 
   * New upstream release.
